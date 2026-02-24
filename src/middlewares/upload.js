@@ -9,7 +9,7 @@ const storage = multer.diskStorage({
     const now = Date.now()
     const random = Math.floor(Math.random()*10000+10000)
     const extension = path.extname(file.originalname)
-    const customFilename = `user-${random}-${now}${extension}`
+    const customFilename = `image-${random}-${now}${extension}`
     cb(null, customFilename)
   }
 })

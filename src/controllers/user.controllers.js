@@ -1,6 +1,7 @@
 const User = require('../models/user.models')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
+const { envBool } = require('../util/utils')
 
 const fetchUsers = async (req, res) => {
   const users = await User.find().select('username fullName profilePic bio -_id')
@@ -16,6 +17,55 @@ const fetchUsers = async (req, res) => {
     res.status(500).json({
       status: 'FAILED',
       message: 'Something went wrong'
+    })
+  }
+}
+
+const createUser = async (req, res) => {
+  if (envBool(process.env.AUTH)) {
+    return res.status(405).json({
+      status: 'FAILED',
+      message: 'This method is not allowed'
+    })
+  }
+
+  try {
+    const {username, email, displayName, bio, job, location, link} = req.body
+
+    if (!username || !email || !displayName) {
+      return res.status(400).json({
+        status: 'FAILED',
+        message: 'The request did not include all required fields'
+      })
+    }
+
+    const userData = {
+      username,
+      email,
+      displayName,
+      bio,
+      job,
+      location,
+      link
+    }
+
+    if (req.files && req.files.profileImg) {
+      userData.profileImg = req.files.profileImg[0].filename
+    }
+    if (req.files && req.files.headerImg) {
+      userData.headerImg = req.files.headerImg[0].filename
+    }
+
+    await User.create(userData)
+    res.json({
+      status: 'SUCCESS',
+      message: 'User registered successfully!'
+    })
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({
+      status: 'FAILED',
+      error
     })
   }
 }
@@ -116,6 +166,7 @@ const deleteUser = async (req, res) => {
 
 module.exports = {
   fetchUsers,
+  createUser,
   signUpUser,
   signInUser,
   updateUser,

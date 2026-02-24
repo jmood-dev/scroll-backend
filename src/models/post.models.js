@@ -4,17 +4,32 @@ const User = require('./user.models')
 const postSchema = mongoose.Schema({
   author: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: User,
+    ref: 'User',
     required: true
   },
-  content: {
+  text: {
     type: String,
     required: true,
-    minLength: 50
+    minLength: 1
+  },
+  images: [{
+    type: String
+  }],
+  viewCount: {
+    type: Number
+  },
+  commentCount: {
+    type: Number
+  },
+  shareCount: {
+    type: Number
+  },
+  saveCount: {
+    type: Number
   },
   likes: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: User
+    ref: 'User'
   }]
 }, {
   timestamps: true

@@ -3,9 +3,10 @@ const router = express.Router()
 const upload = require('../middlewares/upload')
 const {isAuthenticated, isProfileOwner} = require('../middlewares/auth')
 
-const { fetchUsers, signUpUser, signInUser, updateUser, deleteUser } = require('../controllers/user.controllers')
+const { fetchUsers, createUser, signUpUser, signInUser, updateUser, deleteUser } = require('../controllers/user.controllers')
 
 router.get('/users', isAuthenticated, fetchUsers)
+router.post('/users', upload.fields([{name: 'profileImg'}, {name: 'headerImg'}]), createUser)
 router.post('/users/signup', upload.single('profilePic'), signUpUser)
 router.post('/users/signin', signInUser)
 router.patch('/users/:id', isAuthenticated, isProfileOwner, updateUser)
