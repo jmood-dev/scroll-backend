@@ -1,5 +1,5 @@
-const envBool = (envVarVal) => {
+const strBool = (envVarVal) => {
   return envVarVal == "true" ? true : false
 }
 
-module.exports = {envBool}
+module.exports = {strBool}

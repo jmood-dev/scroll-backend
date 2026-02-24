@@ -5,7 +5,9 @@ const {isAuthenticated, isProfileOwner} = require('../middlewares/auth')
 
 const { fetchUsers, createUser, signUpUser, signInUser, updateUser, deleteUser } = require('../controllers/user.controllers')
 
-router.get('/users', isAuthenticated, fetchUsers)
+router.get('/users', fetchUsers)
+router.get('/users/:id', fetchUsers)
+router.get('/users/:id/full', isAuthenticated, isProfileOwner, fetchUsers)
 router.post('/users', upload.fields([{name: 'profileImg'}, {name: 'headerImg'}]), createUser)
 router.post('/users/signup', upload.single('profilePic'), signUpUser)
 router.post('/users/signin', signInUser)

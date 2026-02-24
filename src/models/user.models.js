@@ -1,6 +1,6 @@
 const mongoose = require('mongoose')
 const Post = require('./post.models')
-const {envBool} = require('../util/utils')
+const {strBool} = require('../util/utils')
 
 const userSchema = mongoose.Schema({
   username: {
@@ -18,7 +18,7 @@ const userSchema = mongoose.Schema({
   },
   password: {
     type: String,
-    required: envBool(process.env.AUTH),
+    required: strBool(process.env.AUTH),
     minLength: 8
   },
   displayName: {

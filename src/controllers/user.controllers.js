@@ -1,10 +1,20 @@
 const User = require('../models/user.models')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
-const { envBool } = require('../util/utils')
+const { strBool } = require('../util/utils')
 
 const fetchUsers = async (req, res) => {
-  const users = await User.find().select('username displayName bio job location link profileImg headerImg -_id')
+  const {id} = req.params
+  let users
+  if (id) {
+    if (req.path.slice(-5) == "/full") {
+      users = await User.find({_id: id}).select('-_id -__v')
+    } else {
+      users = await User.find({_id: id}).select('username displayName bio job location link profileImg headerImg -_id')
+    }
+  } else {
+    users = await User.find().select('username displayName bio job location link profileImg headerImg -_id')
+  }
   users.map(user => {
     if (user.profileImg) {
       user.profileImg = process.env.BASE_URL + "/uploads/" + user.profileImg
@@ -16,7 +26,7 @@ const fetchUsers = async (req, res) => {
   try {
     res.json({
       status: 'SUCCESS',
-      data: users
+      data: users.length == 1 ? users[0] : users
     })
   } catch (error) {
     res.status(500).json({
@@ -27,7 +37,7 @@ const fetchUsers = async (req, res) => {
 }
 
 const createUser = async (req, res) => {
-  if (envBool(process.env.AUTH)) {
+  if (strBool(process.env.AUTH)) {
     return res.status(405).json({
       status: 'FAILED',
       message: 'This method is not allowed'
@@ -76,7 +86,7 @@ const createUser = async (req, res) => {
 }
 
 const signUpUser = async (req, res) => {
-  if (!envBool(process.env.AUTH)) {
+  if (!strBool(process.env.AUTH)) {
     return res.status(405).json({
       status: 'FAILED',
       message: 'This method is not allowed'
@@ -106,7 +116,7 @@ const signUpUser = async (req, res) => {
 }
 
 const signInUser = async (req, res) => {
-  if (!envBool(process.env.AUTH)) {
+  if (!strBool(process.env.AUTH)) {
     return res.status(405).json({
       status: 'FAILED',
       message: 'This method is not allowed'

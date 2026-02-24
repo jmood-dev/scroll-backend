@@ -2,11 +2,11 @@ const jwt = require('jsonwebtoken')
 const User = require('../models/user.models')
 const Post = require('../models/post.models')
 const Comment = require('../models/comment.models')
-const { envBool } = require('../util/utils')
+const { strBool } = require('../util/utils')
 
 //Authentication middleware
 const isAuthenticated = async (req, res, next) => {
-  if (!envBool(process.env.AUTH)) {
+  if (!strBool(process.env.AUTH)) {
     req._id = await User.findOne({username: req.headers.username})
     next()
     return
@@ -25,7 +25,7 @@ const isAuthenticated = async (req, res, next) => {
 
 //Authorization middleware
 const isProfileOwner = (req, res, next) => {
-  if (!envBool(process.env.AUTH)) {
+  if (!strBool(process.env.AUTH)) {
     next()
     return
   }
@@ -41,7 +41,7 @@ const isProfileOwner = (req, res, next) => {
 }
 
 const isPostAuthor = async (req, res, next) => {
-  if (!envBool(process.env.AUTH)) {
+  if (!strBool(process.env.AUTH)) {
     next()
     return
   }
@@ -66,7 +66,7 @@ const isPostAuthor = async (req, res, next) => {
 }
 
 const isCommentAuthor = async (req, res, next) => {
-  if (!envBool(process.env.AUTH)) {
+  if (!strBool(process.env.AUTH)) {
     next()
     return
   }
@@ -91,7 +91,7 @@ const isCommentAuthor = async (req, res, next) => {
 }
 
 const isCommentOrPostAuthor = async (req, res, next) => {
-  if (!envBool(process.env.AUTH)) {
+  if (!strBool(process.env.AUTH)) {
     next()
     return
   }
