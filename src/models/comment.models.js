@@ -7,6 +7,10 @@ const Comment = Post.discriminator('Comment', new mongoose.Schema({
   parentPost: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Post'
+  },
+  sharedPost: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Post'
   }
 }, options))
 

@@ -9,7 +9,7 @@ const Share = Post.discriminator('Share', new mongoose.Schema({
     required: false,
     minLength: 0
   },
-  sharePost: {
+  sharedPost: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Post'
   }

@@ -16,16 +16,20 @@ const postSchema = mongoose.Schema({
     type: String
   }],
   viewCount: {
-    type: Number
+    type: Number,
+    default: 0
   },
   commentCount: {
-    type: Number
+    type: Number,
+    default: 0
   },
   shareCount: {
-    type: Number
+    type: Number,
+    default: 0
   },
   saveCount: {
-    type: Number
+    type: Number,
+    default: 0
   },
   likes: [{
     type: mongoose.Schema.Types.ObjectId,

@@ -1,5 +1,6 @@
 const express = require('express')
 const router = express.Router()
+const upload = require('../middlewares/upload')
 const {isAuthenticated, isPostAuthor} = require('../middlewares/auth')
 
 const { fetchPosts, createPost, updatePost, deletePost, togglePostLike } = require('../controllers/post.controllers')
@@ -8,7 +9,7 @@ const { fetchPosts, createPost, updatePost, deletePost, togglePostLike } = requi
 router.use(isAuthenticated)
 
 router.get('/posts', fetchPosts)
-router.post('/posts', createPost)
+router.post('/posts', upload.fields([{name: 'image1'}, {name: 'image2'}, {name: 'image3'}, {name: 'image4'}]), createPost)
 router.patch('/posts/:id', isPostAuthor, updatePost)
 router.delete('/posts/:id', isPostAuthor, deletePost)
 router.post('/posts/:id/like-toggle', togglePostLike)

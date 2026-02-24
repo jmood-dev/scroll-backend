@@ -1,4 +1,7 @@
+const Comment = require('../models/comment.models')
+const MainPost = require('../models/mainpost.models')
 const Post = require('../models/post.models')
+const Share = require('../models/share.models')
 const User = require('../models/user.models')
 
 const fetchPosts = async (req, res) => {
@@ -25,7 +28,7 @@ const fetchPosts = async (req, res) => {
 const createPost = async (req, res) => {
   try {
     const currentUserId = req._id
-    const {content} = req.body
+    const {text} = req.body
 
     const user = await User.findById(currentUserId)
     if (!user) {
@@ -35,7 +38,37 @@ const createPost = async (req, res) => {
       })
     }
 
-    await Post.create({author: currentUserId, content})
+    let postData = {author: currentUserId, text}
+    if (req.files) {
+      let images = []
+      for (let i = 1; i <= 4; i++) {
+        if (req.files['image' + i]) {
+          images.push(req.files['image' + i][0].filename)
+        }
+      }
+      postData.images = images
+    }
+
+    if (req.body.parentPost) {
+      postData.parentPost = req.body.parentPost
+      const parentPost = await Post.findById(postData.parentPost)
+      parentPost.commentCount++
+      await Post.updateOne(parentPost)
+    }
+    if (req.body.sharedPost) {
+      postData.sharedPost = req.body.sharedPost
+      const sharedPost = await Post.findById(postData.sharedPost)
+      sharedPost.shareCount++
+      await Post.updateOne(sharedPost)
+    }
+
+    if (postData.parentPost) {
+      await Comment.create(postData)
+    } else if (postData.sharedPost) {
+      await Share.create(postData)
+    } else {
+      await MainPost.create(postData)
+    } 
 
     res.json({
       status: 'SUCCESS',
