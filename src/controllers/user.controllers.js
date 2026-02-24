@@ -162,8 +162,18 @@ const signInUser = async (req, res) => {
 const updateUser = async (req, res) => {
   try {
     const {id} = req.params
-    const {fullName, bio} = req.body
-    await User.findByIdAndUpdate(id, {fullName, bio})
+    const {displayName, bio, job, location, link} = req.body
+
+    let userData = {displayName, bio, job, location, link}
+
+    if (req.files && req.files.profileImg) {
+      userData.profileImg = req.files.profileImg[0].filename
+    }
+    if (req.files && req.files.headerImg) {
+      userData.headerImg = req.files.headerImg[0].filename
+    }
+
+    await User.findByIdAndUpdate(id, userData)
     res.json({
       status: 'SUCCESS',
       message: 'User updated successfully!'

@@ -11,7 +11,7 @@ router.get('/users/:id/full', isAuthenticated, isProfileOwner, fetchUsers)
 router.post('/users', upload.fields([{name: 'profileImg'}, {name: 'headerImg'}]), createUser)
 router.post('/users/signup', upload.single('profilePic'), signUpUser)
 router.post('/users/signin', signInUser)
-router.patch('/users/:id', isAuthenticated, isProfileOwner, updateUser)
+router.patch('/users/:id', isAuthenticated, isProfileOwner, upload.fields([{name: 'profileImg'}, {name: 'headerImg'}]), updateUser)
 router.delete('/users/:id', isAuthenticated, isProfileOwner, deleteUser)
 
 module.exports = router
