@@ -187,6 +187,50 @@ const updateUser = async (req, res) => {
   }
 }
 
+const followUser = async (req, res) => {
+  try {
+    const {id, followid} = req.params
+    const {unfollow} = req.query
+
+    let userData = await User.findOne({_id: id})
+    let followedUserData = await User.findOne({_id: followid})
+
+    if (!followedUserData) {
+      return res.status(404).json({
+        status: "FAILED",
+        message: "Unable to follow user as user was not found."
+      })
+    }
+    
+    let index = userData.following.findIndex(u => u._id == followid)
+    if (strBool(unfollow)) {
+      if (index >= 0) {
+        userData.following.splice(index, 1)
+        followedUserData.followerCount--
+      }
+    } else {
+      if (index < 0) {
+        userData.following.push(followid)
+        followedUserData.followerCount++
+      }
+    }
+
+    await User.findByIdAndUpdate(id, userData)
+    await User.findByIdAndUpdate(followid, followedUserData)
+    
+    res.json({
+      status: 'SUCCESS',
+      message: 'User updated successfully!'
+    })
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({
+      status: 'FAILED',
+      error
+    })
+  }
+}
+
 const deleteUser = async (req, res) => {
   try {
     const {id} = req.params
@@ -209,5 +253,6 @@ module.exports = {
   signUpUser,
   signInUser,
   updateUser,
+  followUser,
   deleteUser
 }

@@ -53,7 +53,8 @@ const userSchema = mongoose.Schema({
     ref: 'User'
   }],
   followerCount: {
-    type: Number
+    type: Number,
+    default: 0
   },
   savedPosts: [{
     type: mongoose.Schema.Types.ObjectId,
