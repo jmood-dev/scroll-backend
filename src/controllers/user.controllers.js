@@ -4,9 +4,14 @@ const jwt = require('jsonwebtoken')
 const { envBool } = require('../util/utils')
 
 const fetchUsers = async (req, res) => {
-  const users = await User.find().select('username fullName profilePic bio -_id')
+  const users = await User.find().select('username displayName bio job location link profileImg headerImg -_id')
   users.map(user => {
-    user.profilePic = process.env.BASE_URL + user.profilePic
+    if (user.profileImg) {
+      user.profileImg = process.env.BASE_URL + "/uploads/" + user.profileImg
+    }
+    if (user.headerImg) {
+      user.headerImg = process.env.BASE_URL + "/uploads/" + user.headerImg
+    }
   })
   try {
     res.json({
@@ -71,6 +76,13 @@ const createUser = async (req, res) => {
 }
 
 const signUpUser = async (req, res) => {
+  if (!envBool(process.env.AUTH)) {
+    return res.status(405).json({
+      status: 'FAILED',
+      message: 'This method is not allowed'
+    })
+  }
+
   try {
     const {username, email, password, fullName, bio} = req.body
 
@@ -94,6 +106,13 @@ const signUpUser = async (req, res) => {
 }
 
 const signInUser = async (req, res) => {
+  if (!envBool(process.env.AUTH)) {
+    return res.status(405).json({
+      status: 'FAILED',
+      message: 'This method is not allowed'
+    })
+  }
+
   try {
     const {email, password} = req.body
 
