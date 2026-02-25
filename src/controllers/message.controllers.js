@@ -54,7 +54,7 @@ const sendMessage = async (req, res) => {
 
     res.json({
       status: 'SUCCESS',
-      message: 'Message successfully!'
+      message: 'Message sent successfully!'
     })
   } catch (error) {
     console.log(error)
