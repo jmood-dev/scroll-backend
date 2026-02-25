@@ -22,6 +22,30 @@ const fetchPosts = async (req, res) => {
       data: posts
     })
   } catch (error) {
+    console.log(error)
+    res.status(500).json({
+      status: 'FAILED',
+      message: 'Something went wrong'
+    })
+  }
+}
+
+const fetchPost = async (req, res) => {
+  const post = await Post.findById(req.params.id)
+  if (!post) {
+    res.status(404).json({
+      status: 'FAILED',
+      message: 'Cannot find post'
+    })
+  }
+  
+  try {
+    res.json({
+      status: 'SUCCESS',
+      data: post
+    })
+  } catch (error) {
+    console.log(error)
     res.status(500).json({
       status: 'FAILED',
       message: 'Something went wrong'
@@ -194,6 +218,7 @@ const togglePostLike = async (req, res) => {
 
 module.exports = {
   fetchPosts,
+  fetchPost,
   createPost,
   updatePost,
   deletePost,
