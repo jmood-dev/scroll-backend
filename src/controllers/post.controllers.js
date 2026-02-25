@@ -5,12 +5,16 @@ const Share = require('../models/share.models')
 const User = require('../models/user.models')
 
 const fetchPosts = async (req, res) => {
-  const {author} = req.query
+  const {author, type} = req.query
+
+  const postModelType = !type ? Post : type == "MainPost" ? MainPost : type == "Comment" ? Comment : type == "Share" ? Share : MainPost
+
   let posts
   if (author) {
-    posts = await Post.find({author}).populate('author', 'username fullName').populate('likes', 'username fullName')
+    let authorList = author.split(",")
+    posts = await postModelType.find({author: {$in: authorList}}).populate('author', 'username fullName').populate('likes', 'username fullName')
   } else {
-    posts = await Post.find().populate('author', 'username fullName').populate('likes', 'username fullName')
+    posts = await postModelType.find().populate('author', 'username fullName').populate('likes', 'username fullName')
   }
   try {
     res.json({
