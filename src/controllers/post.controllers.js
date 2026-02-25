@@ -90,8 +90,45 @@ const createPost = async (req, res) => {
 const updatePost = async (req, res) => {
   try {
     const {id} = req.params
-    const {content} = req.body
-    await Post.findByIdAndUpdate(id, {content})
+    const {text, removeImages} = req.body
+
+    let existingPost = await Post.findById(id).select('images text')
+    let existingText = existingPost.text
+    let existingImages = existingPost.images
+    if (!existingImages) {
+      existingImages = []
+    }
+    
+    let postData = {text: text ? text : existingText}
+    if (req.files) {
+      let images = []
+      for (let i = 1; i <= 4; i++) {
+        if (req.files['image' + i]) {
+          if (i <= existingImages.length) {
+            images[i-1] = req.files['image' + i][0].filename
+          } else {
+            images.push(req.files['image' + i][0].filename)
+          }
+        } else {
+          if (i <= existingImages.length) {
+            images[i-1] = existingImages[i-1]
+          } else {
+            //do nothing
+          }
+        }
+      }
+      postData.images = images
+    } else {
+      postData.images = existingImages
+    }
+
+    if (removeImages) {
+      let imagesToRemove = removeImages.split(",")
+      postData.images = postData.images.filter(i => !imagesToRemove.includes(i))
+    }
+
+    await Post.findByIdAndUpdate(id, postData)
+
     res.json({
       status: 'SUCCESS',
       message: 'Post updated successfully!'

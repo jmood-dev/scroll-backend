@@ -10,7 +10,7 @@ router.use(isAuthenticated)
 
 router.get('/posts', fetchPosts)
 router.post('/posts', upload.fields([{name: 'image1'}, {name: 'image2'}, {name: 'image3'}, {name: 'image4'}]), createPost)
-router.patch('/posts/:id', isPostAuthor, updatePost)
+router.patch('/posts/:id', isPostAuthor, upload.fields([{name: 'image1'}, {name: 'image2'}, {name: 'image3'}, {name: 'image4'}]), updatePost)
 router.delete('/posts/:id', isPostAuthor, deletePost)
 router.post('/posts/:id/like-toggle', togglePostLike)
 
