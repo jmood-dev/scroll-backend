@@ -256,6 +256,34 @@ const togglePostLike = async (req, res) => {
   }
 }
 
+const incrementPostViewCount = async (req, res) => {
+  try {
+    const {id} = req.params
+
+    const post = await Post.findById(id)
+
+    if (!post) {
+      res.status(404).json({
+        status: 'FAILED',
+        message: 'Post not found'
+      })
+    }
+
+    post.viewCount++
+    await post.save()
+
+    res.json({
+      status: 'SUCCESS',
+      message: 'Post view count incremented successfully!'
+    })
+  } catch (error) {
+    res.status(500).json({
+      status: 'FAILED',
+      error
+    })
+  }
+}
+
 module.exports = {
   fetchPosts,
   fetchPost,
@@ -264,5 +292,6 @@ module.exports = {
   createPost,
   updatePost,
   deletePost,
-  togglePostLike
+  togglePostLike,
+  incrementPostViewCount
 }
