@@ -222,31 +222,35 @@ const deletePost = async (req, res) => {
   }
 }
 
-const togglePostLike = async (req, res) => {
+const likePostAction = async (req, res) => {
   try {
     const {id} = req.params
+    const {action} = req.body
     const currentUserId = req._id
 
     const post = await Post.findById(id)
 
     if (!post) {
-      res.status(400).json({
+      res.status(404).json({
         status: 'FAILED',
         message: 'Post not found'
       })
     }
 
+    let message = "No action to take"
     const alreadyLiked = post.likes.some(id => id.toString() == currentUserId)
-    if (alreadyLiked) {
+    if (alreadyLiked && (action == "unlike" || action == "toggle") ) {
       post.likes = post.likes.filter(id => id.toString() != currentUserId)
-    } else {
+      message = "Post unliked successfully"
+    } else if (!alreadyLiked && action != "unlike") {
       post.likes.push(currentUserId)
+      message = "Post liked successfully"
     }
     await post.save()
 
     res.json({
       status: 'SUCCESS',
-      message: 'Post ' + (alreadyLiked ? 'unliked' : 'liked') + ' successfully!'
+      message
     })
   } catch (error) {
     res.status(500).json({
@@ -292,6 +296,6 @@ module.exports = {
   createPost,
   updatePost,
   deletePost,
-  togglePostLike,
+  likePostAction,
   incrementPostViewCount
 }

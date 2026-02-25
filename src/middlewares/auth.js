@@ -7,7 +7,7 @@ const { strBool } = require('../util/utils')
 //Authentication middleware
 const isAuthenticated = async (req, res, next) => {
   if (!strBool(process.env.AUTH)) {
-    req._id = await User.findOne({username: req.headers.username})
+    req._id = (await User.findOne({username: req.headers.username}))._id
     next()
     return
   }
