@@ -72,6 +72,27 @@ const fetchCommentsOfPost = async (req, res) => {
   }
 }
 
+const fetchSharesOfPost = async (req, res) => {
+  const {id} = req.params
+  
+  const shares = await Share.find({sharedPost: id})
+  const comments = await Comment.find({sharedPost: id})
+  const posts = [...shares, ...comments]
+  
+  try {
+    res.json({
+      status: 'SUCCESS',
+      data: posts
+    })
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({
+      status: 'FAILED',
+      message: 'Something went wrong'
+    })
+  }
+}
+
 const createPost = async (req, res) => {
   try {
     const currentUserId = req._id
@@ -239,6 +260,7 @@ module.exports = {
   fetchPosts,
   fetchPost,
   fetchCommentsOfPost,
+  fetchSharesOfPost,
   createPost,
   updatePost,
   deletePost,
