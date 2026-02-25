@@ -53,6 +53,25 @@ const fetchPost = async (req, res) => {
   }
 }
 
+const fetchCommentsOfPost = async (req, res) => {
+  const {id} = req.params
+  
+  const posts = await Comment.find({parentPost: id})
+  
+  try {
+    res.json({
+      status: 'SUCCESS',
+      data: posts
+    })
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({
+      status: 'FAILED',
+      message: 'Something went wrong'
+    })
+  }
+}
+
 const createPost = async (req, res) => {
   try {
     const currentUserId = req._id
@@ -219,6 +238,7 @@ const togglePostLike = async (req, res) => {
 module.exports = {
   fetchPosts,
   fetchPost,
+  fetchCommentsOfPost,
   createPost,
   updatePost,
   deletePost,
