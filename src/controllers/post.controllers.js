@@ -1,18 +1,35 @@
 const Comment = require('../models/comment.models')
+const List = require('../models/list.models')
 const MainPost = require('../models/mainpost.models')
 const Post = require('../models/post.models')
 const Share = require('../models/share.models')
 const User = require('../models/user.models')
 
 const fetchPosts = async (req, res) => {
-  const {author, type} = req.query
+  const {author, type, list} = req.query
 
   const postModelType = !type ? Post : type == "MainPost" ? MainPost : type == "Comment" ? Comment : type == "Share" ? Share : MainPost
 
-  let posts
+  let authorArray = []
   if (author) {
-    let authorList = author.split(",")
-    posts = await postModelType.find({author: {$in: authorList}}).populate('author', 'username fullName').populate('likes', 'username fullName')
+    authorArray = author.split(",")
+  }
+
+  if (list) {
+    let listArray = list.split(",")
+    let lists = await List.find({_id: {$in: listArray}})
+    for (let listObject of lists) {
+      for (let memberId of listObject.members) {
+        if (!authorArray.includes(memberId)) {
+          authorArray.push(memberId)
+        }
+      }
+    }
+  }
+
+  let posts
+  if (authorArray.length > 0) {
+    posts = await postModelType.find({author: {$in: authorArray}}).populate('author', 'username fullName').populate('likes', 'username fullName')
   } else {
     posts = await postModelType.find().populate('author', 'username fullName').populate('likes', 'username fullName')
   }
