@@ -248,7 +248,7 @@ const likePostAction = async (req, res) => {
     const post = await Post.findById(id)
 
     if (!post) {
-      res.status(404).json({
+      return res.status(404).json({
         status: 'FAILED',
         message: 'Post not found'
       })

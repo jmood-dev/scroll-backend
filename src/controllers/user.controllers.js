@@ -2,6 +2,7 @@ const User = require('../models/user.models')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const { strBool } = require('../util/utils')
+const Post = require('../models/post.models')
 
 const fetchUsers = async (req, res) => {
   const {id} = req.params
@@ -231,6 +232,48 @@ const followUser = async (req, res) => {
   }
 }
 
+const savePostAction = async (req, res) => {
+  try {
+    const {id, postid} = req.params
+    const {action} = req.body
+
+    const post = await Post.findById(postid)
+    const user = await User.findById(id)
+
+    if (!post) {
+      return res.status(404).json({
+        status: 'FAILED',
+        message: 'Post not found'
+      })
+    }
+
+    let message = "No action to take"
+    const alreadySaved = user.savedPosts.some(id => id.toString() == postid)
+    if (alreadySaved && (action == "remove" || action == "toggle") ) {
+      user.savedPosts = user.savedPosts.filter(id => id.toString() != postid)
+      post.saveCount--
+      message = "Post removed from saves successfully"
+    } else if (!alreadySaved && action != "remove") {
+      user.savedPosts.push(postid)
+      post.saveCount++
+      message = "Post saved successfully"
+    }
+    await user.save()
+    await post.save()
+
+    res.json({
+      status: 'SUCCESS',
+      message
+    })
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({
+      status: 'FAILED',
+      error
+    })
+  }
+}
+
 const deleteUser = async (req, res) => {
   try {
     const {id} = req.params
@@ -254,5 +297,6 @@ module.exports = {
   signInUser,
   updateUser,
   followUser,
+  savePostAction,
   deleteUser
 }
