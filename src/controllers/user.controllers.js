@@ -329,6 +329,23 @@ const deleteUser = async (req, res) => {
   }
 }
 
+const fetchSavedPosts = async (req, res) => {
+  const {id} = req.params
+  let user = await User.findById(id).select('savedPosts').populate('savedPosts')
+  
+  try {
+    res.json({
+      status: 'SUCCESS',
+      data: user.savedPosts
+    })
+  } catch (error) {
+    res.status(500).json({
+      status: 'FAILED',
+      message: 'Something went wrong'
+    })
+  }
+}
+
 module.exports = {
   fetchUsers,
   createUser,
@@ -338,5 +355,6 @@ module.exports = {
   followUser,
   savePostAction,
   pinPostAction,
+  fetchSavedPosts,
   deleteUser
 }
