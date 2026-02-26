@@ -274,6 +274,45 @@ const savePostAction = async (req, res) => {
   }
 }
 
+const pinPostAction = async (req, res) => {
+  try {
+    const {id, postid} = req.params
+    const {action} = req.body
+
+    const post = await Post.findById(postid)
+    const user = await User.findById(id)
+
+    if (!post) {
+      return res.status(404).json({
+        status: 'FAILED',
+        message: 'Post not found'
+      })
+    }
+
+    let message = "No action to take"
+    const alreadyPinned = user.pinnedPost && user.pinnedPost._id.toString() == postid
+    if (alreadyPinned && (action == "unpin" || action == "toggle") ) {
+      user.pinnedPost = null
+      message = "Post unpinned successfully"
+    } else if (!alreadyPinned && action != "unpin") {
+      user.pinnedPost = postid
+      message = "Post pinned successfully"
+    }
+    await user.save()
+
+    res.json({
+      status: 'SUCCESS',
+      message
+    })
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({
+      status: 'FAILED',
+      error
+    })
+  }
+}
+
 const deleteUser = async (req, res) => {
   try {
     const {id} = req.params
@@ -298,5 +337,6 @@ module.exports = {
   updateUser,
   followUser,
   savePostAction,
+  pinPostAction,
   deleteUser
 }
