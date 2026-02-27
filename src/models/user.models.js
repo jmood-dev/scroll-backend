@@ -1,5 +1,4 @@
 const mongoose = require('mongoose')
-const Post = require('./post.models')
 const {strBool} = require('../util/utils')
 
 const userSchema = mongoose.Schema({

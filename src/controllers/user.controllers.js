@@ -3,6 +3,8 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const { strBool } = require('../util/utils')
 const Post = require('../models/post.models')
+const List = require('../models/list.models')
+const { deletePostHelper, deleteReferences } = require('../util/helpers')
 
 const fetchUsers = async (req, res) => {
   const {id} = req.params
@@ -72,10 +74,11 @@ const createUser = async (req, res) => {
       userData.headerImg = req.files.headerImg[0].filename
     }
 
-    await User.create(userData)
+    let user = await User.create(userData)
     res.json({
       status: 'SUCCESS',
-      message: 'User registered successfully!'
+      message: 'User registered successfully!',
+      data: user._id
     })
   } catch (error) {
     console.log(error)
@@ -316,12 +319,36 @@ const pinPostAction = async (req, res) => {
 const deleteUser = async (req, res) => {
   try {
     const {id} = req.params
+
+    await deleteReferences(id, Post, 'likes')
+    await deleteReferences(id, User, 'following')
+    await deleteReferences(id, List, 'members')
+
+    await List.deleteMany({owner: id})
+
+    const postsToDelete = await Post.find({author: id})
+    for (let post of postsToDelete) {
+      await deletePostHelper(post)
+    }
+
+    const userToDelete = await User.findById(id)
+    const usersIdsWithFollowerCountsToDecrement = userToDelete.following
+    const usersWithFollowerCountsToDecrement = await User.find({_id: {$in: usersIdsWithFollowerCountsToDecrement}})
+
+    const savePromises = []
+    for (let user of usersWithFollowerCountsToDecrement) {
+      user.followerCount--
+      savePromises.push(user.save())
+    }
+    await Promise.all(savePromises)
+
     await User.findByIdAndDelete(id)
     res.json({
       status: 'SUCCESS',
       message: 'User deleted successfully!'
     })
   } catch (error) {
+    console.log(error)
     res.status(500).json({
       status: 'FAILED',
       error

@@ -1,10 +1,9 @@
 const mongoose = require('mongoose')
-const User = require('./user.models')
 
 const listSchema = mongoose.Schema({
   owner: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: User,
+    ref: 'User',
     required: true
   },
   name: {
@@ -20,7 +19,7 @@ const listSchema = mongoose.Schema({
   },
   members: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: User
+    ref: 'User'
   }]
 }, {
   timestamps: true

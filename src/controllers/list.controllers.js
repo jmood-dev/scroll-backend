@@ -42,11 +42,12 @@ const createList = async (req, res) => {
       })
     }
 
-    await List.create({owner, name, description})
+    const list = await List.create({owner, name, description})
 
     res.json({
       status: 'SUCCESS',
-      message: 'List created successfully!'
+      message: 'List created successfully!',
+      data: list._id
     })
   } catch (error) {
     console.log(error)

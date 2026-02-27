@@ -39,11 +39,12 @@ const createComment = async (req, res) => {
       })
     }
 
-    await Comment.create({post, author: currentUserId, content})
+    let comment = await Comment.create({post, author: currentUserId, content})
 
     res.json({
       status: 'SUCCESS',
-      message: 'Comment created successfully!'
+      message: 'Comment created successfully!',
+      data: comment._id
     })
   } catch (error) {
     console.log(error)

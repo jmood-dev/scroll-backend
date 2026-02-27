@@ -4,6 +4,7 @@ const MainPost = require('../models/mainpost.models')
 const Post = require('../models/post.models')
 const Share = require('../models/share.models')
 const User = require('../models/user.models')
+const { deletePostHelper } = require('../util/helpers')
 
 const fetchPosts = async (req, res) => {
   const {author, type, list} = req.query
@@ -138,26 +139,28 @@ const createPost = async (req, res) => {
       postData.parentPost = req.body.parentPost
       const parentPost = await Post.findById(postData.parentPost)
       parentPost.commentCount++
-      await Post.updateOne(parentPost)
+      await parentPost.save()
     }
     if (req.body.sharedPost) {
       postData.sharedPost = req.body.sharedPost
       const sharedPost = await Post.findById(postData.sharedPost)
       sharedPost.shareCount++
-      await Post.updateOne(sharedPost)
+      await sharedPost.save()
     }
 
+    let post
     if (postData.parentPost) {
-      await Comment.create(postData)
+      post = await Comment.create(postData)
     } else if (postData.sharedPost) {
-      await Share.create(postData)
+      post = await Share.create(postData)
     } else {
-      await MainPost.create(postData)
+      post = await MainPost.create(postData)
     } 
 
     res.json({
       status: 'SUCCESS',
-      message: 'Post created successfully!'
+      message: 'Post created successfully!',
+      data: post._id
     })
   } catch (error) {
     console.log(error)
@@ -226,12 +229,13 @@ const updatePost = async (req, res) => {
 const deletePost = async (req, res) => {
   try {
     const {id} = req.params
-    await Post.findByIdAndDelete(id)
+    await deletePostHelper(id)
     res.json({
       status: 'SUCCESS',
       message: 'Post deleted successfully!'
     })
   } catch (error) {
+    console.log(error)
     res.status(500).json({
       status: 'FAILED',
       error
@@ -270,6 +274,7 @@ const likePostAction = async (req, res) => {
       message
     })
   } catch (error) {
+    console.log(error)
     res.status(500).json({
       status: 'FAILED',
       error

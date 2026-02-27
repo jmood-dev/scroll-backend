@@ -1,5 +1,4 @@
 const mongoose = require('mongoose')
-const User = require('./user.models')
 
 const postSchema = mongoose.Schema({
   author: {

@@ -50,11 +50,12 @@ const sendMessage = async (req, res) => {
       })
     }
 
-    await Message.create({sender, recipient, text})
+    let message = await Message.create({sender, recipient, text})
 
     res.json({
       status: 'SUCCESS',
-      message: 'Message sent successfully!'
+      message: 'Message sent successfully!',
+      data: message._id
     })
   } catch (error) {
     console.log(error)
