@@ -11,12 +11,12 @@ const fetchUsers = async (req, res) => {
   let users
   if (id) {
     if (req.path.slice(-5) == "/full") {
-      users = await User.find({_id: id}).select('-_id -__v')
+      users = await User.find({_id: id})
     } else {
-      users = await User.find({_id: id}).select('username displayName bio job location link profileImg headerImg -_id')
+      users = await User.find({_id: id}).select('username displayName bio job location link profileImg headerImg')
     }
   } else {
-    users = await User.find().select('username displayName bio job location link profileImg headerImg -_id')
+    users = await User.find().select('username displayName bio job location link profileImg headerImg')
   }
   users.map(user => {
     if (user.profileImg) {
@@ -194,7 +194,7 @@ const updateUser = async (req, res) => {
 const followUser = async (req, res) => {
   try {
     const {id, followid} = req.params
-    const {unfollow} = req.query
+    const {unfollow} = req.body
 
     let userData = await User.findOne({_id: id})
     let followedUserData = await User.findOne({_id: followid})

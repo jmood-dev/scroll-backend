@@ -34,6 +34,13 @@ const fetchPosts = async (req, res) => {
   } else {
     posts = await postModelType.find().populate('author', 'username fullName').populate('likes', 'username fullName')
   }
+
+  for (let post of posts) {
+    for (let i = 0; i < post.images.length; i++) {
+      post.images[i] = process.env.BASE_URL + "/uploads/" + post.images[i]
+    }
+  }
+
   try {
     res.json({
       status: 'SUCCESS',
@@ -75,6 +82,12 @@ const fetchCommentsOfPost = async (req, res) => {
   const {id} = req.params
   
   const posts = await Comment.find({parentPost: id})
+
+  for (let post of posts) {
+    for (let i = 0; i < post.images.length; i++) {
+      post.images[i] = process.env.BASE_URL + "/uploads/" + post.images[i]
+    }
+  }
   
   try {
     res.json({
@@ -96,6 +109,12 @@ const fetchSharesOfPost = async (req, res) => {
   const shares = await Share.find({sharedPost: id})
   const comments = await Comment.find({sharedPost: id})
   const posts = [...shares, ...comments]
+
+  for (let post of posts) {
+    for (let i = 0; i < post.images.length; i++) {
+      post.images[i] = process.env.BASE_URL + "/uploads/" + post.images[i]
+    }
+  }
   
   try {
     res.json({
@@ -208,7 +227,7 @@ const updatePost = async (req, res) => {
 
     if (removeImages) {
       let imagesToRemove = removeImages.split(",")
-      postData.images = postData.images.filter(i => !imagesToRemove.includes(i))
+      postData.images = postData.images.filter(i => !imagesToRemove.includes(i) && !imagesToRemove.includes(process.env.BASE_URL + "/uploads/" + i))
     }
 
     await Post.findByIdAndUpdate(id, postData)

@@ -11,6 +11,6 @@ router.get('/lists', fetchLists)
 router.post('/lists', createList)
 router.patch('/lists/:id', updateList)
 router.delete('/lists/:id', deleteList)
-router.post('/lists/:id/member', memberListAction)
+router.post('/lists/:id/members', memberListAction)
 
 module.exports = router
