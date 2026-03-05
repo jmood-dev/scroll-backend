@@ -98,17 +98,40 @@ const signUpUser = async (req, res) => {
   }
 
   try {
-    const {username, email, password, fullName, bio} = req.body
+    const {username, email, password, displayName, bio, job, location, link} = req.body
+
+    if (!username || !email || !displayName || !password) {
+      return res.status(400).json({
+        status: 'FAILED',
+        message: 'The request did not include all required fields'
+      })
+    }
 
     const encryptedPassword = await bcrypt.hash(password, 10)
-    await User.create({username, email, password: encryptedPassword, fullName, bio, profilePic: `/uploads/${req.file.filename}`})
 
-    console.log({username, email, encryptedPassword, fullName, bio})
-    console.log('req.file', req.file)
+    const userData = {
+      username,
+      email,
+      password: encryptedPassword,
+      displayName,
+      bio,
+      job,
+      location,
+      link
+    }
 
+    if (req.files && req.files.profileImg) {
+      userData.profileImg = req.files.profileImg[0].filename
+    }
+    if (req.files && req.files.headerImg) {
+      userData.headerImg = req.files.headerImg[0].filename
+    }
+
+    let user = await User.create(userData)
     res.json({
       status: 'SUCCESS',
-      message: 'User registered successfully!'
+      message: 'User registered successfully!',
+      data: user._id
     })
   } catch (error) {
     console.log(error)
@@ -128,13 +151,13 @@ const signInUser = async (req, res) => {
   }
 
   try {
-    const {email, password} = req.body
+    const {email, username, password} = req.body
 
-    const user = await User.findOne({email})
+    const user = await User.findOne({email}) || await User.findOne({username})
     if (!user) {
       return res.status(401).json({
         status: 'FAILED',
-        message: 'A user with this email does not exists. Please register first.'
+        message: 'A user with this email does not exist. Please register first.'
       })
     }
 
