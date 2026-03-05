@@ -23,6 +23,25 @@ const isAuthenticated = async (req, res, next) => {
   }
 }
 
+const optionalAuthentication = async (req, res, next) => {
+  if (!strBool(process.env.AUTH)) {
+    req._id = (await User.findOne({username: req.headers.username}))._id
+    next()
+    return
+  }
+  const {token} = req.headers
+  if (token) {
+    try {
+      const {_id} = jwt.verify(token, process.env.JWT_SECRET_KEY)
+      req._id = _id
+    } catch (error) {
+      console.log(error)
+      return res.status(401).send("Authentication failed. Please log in first!")
+    }
+  }
+  next()
+}
+
 //Authorization middleware
 const isProfileOwner = (req, res, next) => {
   if (!strBool(process.env.AUTH)) {
@@ -117,4 +136,4 @@ const isCommentOrPostAuthor = async (req, res, next) => {
   }
 }
 
-module.exports = {isAuthenticated, isProfileOwner, isPostAuthor, isCommentAuthor, isCommentOrPostAuthor}
+module.exports = {isAuthenticated, optionalAuthentication, isProfileOwner, isPostAuthor, isCommentAuthor, isCommentOrPostAuthor}

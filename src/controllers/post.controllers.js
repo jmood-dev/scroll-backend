@@ -5,10 +5,18 @@ const Post = require('../models/post.models')
 const Share = require('../models/share.models')
 const User = require('../models/user.models')
 const { deletePostHelper } = require('../util/helpers')
+const { strBool } = require('../util/utils')
 
 const fetchPosts = async (req, res) => {
-  const {author, type, list} = req.query
-
+  const {author, type, list, following} = req.query
+  
+  if (!req._id && (req.query.list || req.query.following)) {
+    return res.status(401).json({
+      status: 'FAILED',
+      message: 'Authentication failed. Please log in first!'
+    })
+  }
+  
   const postModelType = !type ? Post : type == "MainPost" ? MainPost : type == "Comment" ? Comment : type == "Share" ? Share : MainPost
 
   let authorArray = []
@@ -26,6 +34,11 @@ const fetchPosts = async (req, res) => {
         }
       }
     }
+  }
+
+  if (following && strBool(following)) {
+    let currentUser = await User.findById(req._id)
+    authorArray.push(...currentUser.following)
   }
 
   let posts

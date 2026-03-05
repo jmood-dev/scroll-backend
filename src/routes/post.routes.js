@@ -1,12 +1,12 @@
 const express = require('express')
 const router = express.Router()
 const upload = require('../middlewares/upload')
-const {isAuthenticated, isPostAuthor} = require('../middlewares/auth')
+const {isAuthenticated, isPostAuthor, optionalAuthentication} = require('../middlewares/auth')
 
 const { fetchPosts, fetchPost, fetchCommentsOfPost, fetchSharesOfPost, 
   createPost, updatePost, deletePost, likePostAction, incrementPostViewCount } = require('../controllers/post.controllers')
 
-router.get('/posts', fetchPosts)
+router.get('/posts', optionalAuthentication, fetchPosts)
 router.get('/posts/:id', fetchPost)
 router.get('/posts/:id/comments', fetchCommentsOfPost)
 router.get('/posts/:id/shares', fetchSharesOfPost)
