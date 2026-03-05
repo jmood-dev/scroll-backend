@@ -5,6 +5,7 @@ const { strBool } = require('../util/utils')
 const Post = require('../models/post.models')
 const List = require('../models/list.models')
 const { deletePostHelper, deleteReferences } = require('../util/helpers')
+const Invalidation = require('../models/invalidation.models')
 
 const fetchUsers = async (req, res) => {
   const {id} = req.params
@@ -240,6 +241,7 @@ const updateCredentials = async (req, res) => {
       user.password = encryptedPassword
     }
     await user.save()
+    await Invalidation.findOneAndUpdate({userId: user.id}, {userId: user.id, minIat: Date.now()}, {upsert: true})
     
     res.json({
       status: 'SUCCESS',

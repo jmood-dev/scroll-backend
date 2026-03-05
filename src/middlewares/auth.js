@@ -3,6 +3,7 @@ const User = require('../models/user.models')
 const Post = require('../models/post.models')
 const Comment = require('../models/comment.models')
 const { strBool } = require('../util/utils')
+const Invalidation = require('../models/invalidation.models')
 
 //Authentication middleware
 const isAuthenticated = async (req, res, next) => {
@@ -14,7 +15,13 @@ const isAuthenticated = async (req, res, next) => {
 
   try {
     const {token} = req.headers
-    const {_id} = jwt.verify(token, process.env.JWT_SECRET_KEY)
+    const {_id, iat} = jwt.verify(token, process.env.JWT_SECRET_KEY)
+    
+    const invalidation = await Invalidation.findOne({userId: _id})
+    if (invalidation && iat*1000 < invalidation.minIat) {
+      return res.status(401).send("Token is expired. Please sign in again.")
+    }
+    
     req._id = _id
     next()
   } catch (error) {
