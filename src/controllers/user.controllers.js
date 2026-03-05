@@ -214,6 +214,46 @@ const updateUser = async (req, res) => {
   }
 }
 
+const updateCredentials = async (req, res) => {
+  try {
+    const {id} = req.params
+    const {currentPassword, email, username, password} = req.body
+
+    let user = await User.findById(id)
+
+    const currentPasswordMatch = currentPassword && await bcrypt.compare(currentPassword, user.password)
+    if (!currentPasswordMatch) {
+      return res.status(403).json({
+        status: 'FAILED',
+        message: 'The currentPassword must be provided and must match the existing password.'
+      })
+    }
+
+    if (email) {
+      user.email = email
+    }
+    if (username) {
+      user.username = username
+    }
+    if (password) {
+      const encryptedPassword = await bcrypt.hash(password, 10)
+      user.password = encryptedPassword
+    }
+    await user.save()
+    
+    res.json({
+      status: 'SUCCESS',
+      message: 'User updated successfully!'
+    })
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({
+      status: 'FAILED',
+      error
+    })
+  }
+}
+
 const followUser = async (req, res) => {
   try {
     const {id, followid} = req.params
@@ -402,6 +442,7 @@ module.exports = {
   signUpUser,
   signInUser,
   updateUser,
+  updateCredentials,
   followUser,
   savePostAction,
   pinPostAction,
