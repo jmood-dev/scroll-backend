@@ -56,9 +56,6 @@ const isProfileOwner = (req, res, next) => {
     return
   }
 
-  console.log(req._id)
-  console.log(req.params.id)
-
   const currentUserId = req._id
   if (currentUserId != req.params.id) {
     return res.status(403).send("Authorization failed. You are not the owner of this profile.")
@@ -130,8 +127,6 @@ const isCommentOrPostAuthor = async (req, res, next) => {
     if (!comment) {
       return res.status(400).send("Comment does not exist")
     }
-
-    console.log(comment)
 
     if (currentUserId != comment.author && currentUserId != comment.post.author) {
       return res.status(403).send("Authorization failed. You are not the owner of this comment or the owner of this post.")
